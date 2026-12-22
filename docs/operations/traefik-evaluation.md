@@ -12,7 +12,9 @@
 - The evaluation stack must not publish unauthenticated management planes.
   Traefik's insecure dashboard/API is disabled, Keycloak has no direct host port
   mapping, and Keycloak admin credentials must be injected through
-  `KEYCLOAK_ADMIN` and `KEYCLOAK_ADMIN_PASSWORD`.
+  `KEYCLOAK_ADMIN` and `KEYCLOAK_ADMIN_PASSWORD`; Compose maps those existing
+  input names to Keycloak 26 bootstrap variables (`KC_BOOTSTRAP_ADMIN_USERNAME`
+  and `KC_BOOTSTRAP_ADMIN_PASSWORD`).
 
 ## Traefik & Keycloak/Casdoor 평가 (Issue #138)
 
@@ -52,3 +54,27 @@
   role, delegation/expiry, data-region policy, and provider/source ownership.
 - Public `X-User-*` and similar browser-controlled headers remain untrusted unless
   generated inside a signed, validated authentication envelope.
+
+## Keycloak 26.8.4 security update
+
+Both evaluation Compose files pin 26.8.4. The gateway uses the existing
+hostname/proxy/header and bootstrap inputs; neither Compose stack provisions
+an external Keycloak database. The gateway explicitly selects dev-file (H2),
+and the infra evaluation uses dev-file with tmpfs. These are evaluation stacks,
+not a migration path for persisted production realm data.
+
+- Release: https://github.com/keycloak/keycloak/releases/tag/26.8.4
+- Upgrade guide: https://www.keycloak.org/docs/26.8.4/upgrading/
+- H2 dev-file schema migration is unsupported. Do not replace an existing
+  stateful 24.x container or delete its storage until realms/clients/users
+  have been exported and a fresh evaluation import has been tested. Keep the
+  old installation and protected copy of its data until rollback is unnecessary.
+- For externally managed relational storage, stop every old-version node,
+  take a recoverable backup, rehearse database migration on an isolated copy,
+  and verify schema, token/JWKS/issuer, PKCE, redirect URI, userinfo/ForwardAuth,
+  and existing realm/client contracts before production rollout. Rollback
+  requires restoring the original database and server, not simply changing tags.
+- Fresh-evaluation smoke must start each stack independently, confirm the
+  patched server version and discovery endpoint, check valid/invalid token
+  behavior and forwarded host/issuer, and ensure no accidental admin exposure.
+  Smoke results do not prove a production database migration.
