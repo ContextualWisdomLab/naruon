@@ -64,7 +64,22 @@ def test_gateway_compose_does_not_expose_management_planes():
     assert "--api.insecure=true" not in compose
     assert '"8080:8080"' not in compose
     assert '"8081:8080"' not in compose
-    assert "KEYCLOAK_ADMIN=admin" not in compose
-    assert "KEYCLOAK_ADMIN_PASSWORD=admin" not in compose
-    assert "KEYCLOAK_ADMIN=${KEYCLOAK_ADMIN:?" in compose
-    assert "KEYCLOAK_ADMIN_PASSWORD=${KEYCLOAK_ADMIN_PASSWORD:?" in compose
+    assert "KC_BOOTSTRAP_ADMIN_USERNAME=admin" not in compose
+    assert "KC_BOOTSTRAP_ADMIN_PASSWORD=admin" not in compose
+    assert "KC_BOOTSTRAP_ADMIN_USERNAME=${KEYCLOAK_ADMIN:?" in compose
+    assert "KC_BOOTSTRAP_ADMIN_PASSWORD=${KEYCLOAK_ADMIN_PASSWORD:?" in compose
+
+
+def test_keycloak_evaluation_stacks_share_patched_image_and_bootstrap_contract():
+    gateway = (_REPO_ROOT / "docker-compose.gateway.yml").read_text()
+    infra = (_REPO_ROOT / "docker-compose.infra.yml").read_text()
+
+    for compose in (gateway, infra):
+        assert "image: quay.io/keycloak/keycloak:26.8.4" in compose
+        assert "KC_BOOTSTRAP_ADMIN_USERNAME" in compose
+        assert "KC_BOOTSTRAP_ADMIN_PASSWORD" in compose
+        assert "${KEYCLOAK_ADMIN:?" in compose
+        assert "${KEYCLOAK_ADMIN_PASSWORD:?" in compose
+    assert "KC_DB=dev-file" in gateway
+    assert "KC_DB: dev-file" in infra
+    assert "KC_PROXY_HEADERS=xforwarded" in gateway
