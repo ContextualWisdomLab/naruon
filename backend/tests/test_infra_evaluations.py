@@ -73,10 +73,10 @@ def test_keycloak_images_keep_security_patch_floor_and_digest():
     """Both evaluation stacks must run a patched, digest-pinned Keycloak."""
     import re
 
-    for name in ("docker-compose.gateway.yml", "docker-compose.infra.yml"):
+    for name in ("docker-compose.gateway.yml", "Dockerfile.keycloak"):
         compose = (_REPO_ROOT / name).read_text()
         image = re.search(
-            r"image: quay\.io/keycloak/keycloak:(\d+)\.(\d+)\.(\d+)@sha256:[0-9a-f]{64}",
+            r"(?:image:|FROM) quay\.io/keycloak/keycloak:(\d+)\.(\d+)\.(\d+)@sha256:[0-9a-f]{64}",
             compose,
         )
         assert image is not None, name
