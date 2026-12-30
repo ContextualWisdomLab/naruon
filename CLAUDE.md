@@ -88,7 +88,13 @@ The other compose files are purpose-specific evaluation/evidence stacks:
   gateway in front of backend/frontend images.
 - `docker-compose.infra.yml` — hardened infra evaluation (Traefik, Prometheus,
   Grafana, Loki, Tempo, otel-collector, Keycloak) with the repo hardening
-  contract (`no-new-privileges`, `read_only`, tmpfs mounts).
+  contract (`no-new-privileges`, `read_only`, tmpfs mounts). Build Keycloak with
+  `docker compose -f docker-compose.infra.yml build keycloak` before starting it
+  (or use `up --build`). `Dockerfile.keycloak` performs augmentation at build
+  time; runtime uses `start --optimized`. HTTP and dynamic hostnames are for
+  local evaluation only, not production TLS configuration. The `dev-file` DB
+  lives in tmpfs and is intentionally lost when the container is removed.
+  See https://www.keycloak.org/server/containers for the upstream build contract.
 - `docker-compose.observability.yml` — Prometheus/Grafana/Loki/Tempo only.
 - `docker-compose.apm.yml` — minimal Prometheus + Jaeger (OTLP) pair.
 - `docker-compose.postgres-ha.yml` — Postgres physical-replication drill

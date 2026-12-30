@@ -66,5 +66,25 @@ def test_gateway_compose_does_not_expose_management_planes():
     assert '"8081:8080"' not in compose
     assert "KEYCLOAK_ADMIN=admin" not in compose
     assert "KEYCLOAK_ADMIN_PASSWORD=admin" not in compose
-    assert "KEYCLOAK_ADMIN=${KEYCLOAK_ADMIN:?" in compose
-    assert "KEYCLOAK_ADMIN_PASSWORD=${KEYCLOAK_ADMIN_PASSWORD:?" in compose
+    assert "KCRAW_BOOTSTRAP_ADMIN_USERNAME=${KEYCLOAK_ADMIN:?" in compose
+    assert "KCRAW_BOOTSTRAP_ADMIN_PASSWORD=${KEYCLOAK_ADMIN_PASSWORD:?" in compose
+
+def test_keycloak_images_keep_security_patch_floor_and_digest():
+    """Both evaluation stacks must run a patched, digest-pinned Keycloak."""
+    import re
+
+    for name in ("docker-compose.gateway.yml", "Dockerfile.keycloak"):
+        compose = (_REPO_ROOT / name).read_text()
+        references = re.findall(
+            r"^\s*(?:image:|FROM)\s+(\S+)", compose, flags=re.MULTILINE
+        )
+        if name.endswith(".yml"):
+            references = [ref for ref in references if "keycloak" in ref]
+        assert references, name
+        for reference in references:
+            image = re.fullmatch(
+                r"quay\.io/keycloak/keycloak:(\d+)\.(\d+)\.(\d+)@sha256:[0-9a-f]{64}",
+                reference,
+            )
+            assert image is not None, (name, reference)
+            assert tuple(int(part) for part in image.groups()) >= (26, 8, 4), name
