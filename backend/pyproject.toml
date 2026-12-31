@@ -32,8 +32,8 @@ dependencies = [
   "opentelemetry-instrumentation-fastapi==0.64b0",
   "opentelemetry-exporter-otlp==1.43.0",
   "protobuf==7.35.1",
-  "setuptools==84.2.1",
-  "wheel==0.48.0",
+  "setuptools==83.0.0",
+  "wheel==0.47.0",
   "websockets==16.1",
   "PyJWT==2.13.0",
   "icalendar==7.2.0",
@@ -42,7 +42,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
-  "coverage==7.18.1",
+  "coverage==7.15.1",
   "pytest==9.1.1",
   "pytest-asyncio==1.4.0",
   "ruff==0.15.21",
